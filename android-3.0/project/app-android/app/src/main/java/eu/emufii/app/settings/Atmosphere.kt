@@ -81,6 +81,14 @@ class Atmosphere private constructor(context: Context) {
         _soundFolder.value = value
     }
 
+    private val _backgroundJingles = MutableStateFlow(prefs.getBoolean("background_jingles", false))
+    val backgroundJingles = _backgroundJingles.asStateFlow()
+
+    fun setBackgroundJingles(value: Boolean) {
+        prefs.edit { putBoolean("background_jingles", value) }
+        _backgroundJingles.value = value
+    }
+
     private val _music = MutableStateFlow(prefs.getBoolean(KEY_MUSIC, true))
     val music: StateFlow<Boolean> = _music.asStateFlow()
 

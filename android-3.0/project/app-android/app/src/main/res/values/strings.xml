@@ -1186,6 +1186,14 @@
     <string name="jingle_pack_default">Community catalogue</string>
     <string name="jingle_scrape_library">Prepare missing jingles</string>
     <string name="jingle_checking">Checking jingles</string>
+    <string name="jingle_background">Prepare jingles in the background</string>
+    <string name="jingle_background_body">Keep preparing jingles when the screen locks or you leave Emufii. Use the notification to pause, resume or cancel. This uses extra battery.</string>
+    <string name="jingle_notifications_needed">Allow jingle notifications to use background preparation.</string>
+    <string name="jingle_paused">Jingle preparation paused</string>
+    <string name="jingle_pause_action">Pause</string>
+    <string name="jingle_resume_action">Resume</string>
+    <string name="jingle_cancel_action">Cancel</string>
+    <string name="jingle_progress_count">%1$d of %2$d games</string>
     <string name="jingle_preparation">Preparing jingles</string>
     <string name="jingle_preparation_incomplete">Jingles partly ready</string>
     <string name="jingle_checked">Jingles checked</string>

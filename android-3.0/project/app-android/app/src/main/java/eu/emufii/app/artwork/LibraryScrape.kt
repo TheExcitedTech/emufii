@@ -96,6 +96,7 @@ object LibraryScrape {
             putString(TARGET, target.name)
             remove(JINGLES_ONLY)
         }
+        if (target == ScrapeTarget.JINGLES) JingleService.allowNextPass()
         run(app, roms, target, ++runId)
         return true
     }
@@ -139,7 +140,9 @@ object LibraryScrape {
         val left = java.util.Collections.synchronizedSet(roms.map { it.uri.toString() }.toMutableSet())
         _progress.value = ScrapeProgress(0, 0, 0, finished = false, preparing = true, target = target)
         scope.launch {
+            var session: JingleSession? = null
             try {
+                if (jinglesOnly) session = JingleService.begin(app, progress)
                 if (useLaunchBox && (!LaunchBoxDb.ready || !LaunchBoxDb.packagingReady)) {
                     _progress.value = ScrapeProgress(0, 0, 0, finished = false, waitingForLaunchBox = true, target = target)
                     LaunchBoxDb.update(app)
@@ -173,6 +176,7 @@ object LibraryScrape {
                 roms.map { rom ->
                     async {
                         gate.withPermit {
+                            session?.checkpoint()
                             if (repository != null && shouldScrapeJingle(rom)) {
                                 val result = GameJingles.scrape(app, rom, repository, pack, onlyMissing)
                                 if (result.saved) jingles.incrementAndGet()
@@ -205,7 +209,10 @@ object LibraryScrape {
                 delay(SHOW_DONE_MS)
                 if (id == runId) _progress.compareAndSet(result, null)
             } catch (cancel: CancellationException) {
-                if (id == runId) _progress.value = null
+                if (id == runId) {
+                    if (session?.cancelledByUser == true) forgetPending(app)
+                    _progress.value = null
+                }
                 throw cancel
             } catch (error: Exception) {
                 android.util.Log.w("LibraryScrape", "Library scrape interrupted", error)

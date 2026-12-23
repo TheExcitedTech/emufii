@@ -4,6 +4,7 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
@@ -79,6 +80,8 @@
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|keyboard|navigation" />
         <activity android:name=".party.PartyGatewayActivity" android:exported="false" android:theme="@android:style/Theme.Material.NoActionBar" />
         <service android:name=".artwork.JingleCaptureService" android:exported="false" android:process=":jingles" />
+        <service android:name=".artwork.JingleService" android:exported="false"
+            android:foregroundServiceType="dataSync" />
         <service android:name=".party.PartyService" android:exported="false" android:foregroundServiceType="microphone|specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Persistent multiplayer party overlay and voice controls during emulator gameplay" />
         </service>

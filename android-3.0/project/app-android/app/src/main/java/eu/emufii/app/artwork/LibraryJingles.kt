@@ -28,10 +28,11 @@ internal object LibraryJingles {
         val app = context.applicationContext
         val atmosphere = Atmosphere.get(app)
         val scraping = LibraryScrape.progress.map { it?.finished == false }.distinctUntilChanged()
-        combine(atmosphere.music, atmosphere.jingleRepo, AppForeground.launcherShown, scraping) { enabled, _, shown, busy ->
-            atmosphere.jingleSource.takeIf { enabled && shown && !busy }
-        }.distinctUntilChanged().collectLatest { repository ->
-            if (repository == null) return@collectLatest
+        combine(atmosphere.music, atmosphere.jingleRepo, JingleService.automaticAllowed, scraping, atmosphere.backgroundJingles) {
+            enabled, _, eligible, busy, background ->
+            (atmosphere.jingleSource to background).takeIf { enabled && eligible && !busy }
+        }.distinctUntilChanged().collectLatest { request ->
+            val (repository) = request ?: return@collectLatest
             library.filterNotNull().collectLatest { games ->
                 withContext(Dispatchers.IO) { pass.withLock { prepare(app, games, repository, browseDelay) } }
             }
@@ -52,11 +53,13 @@ internal object LibraryJingles {
         )
         try {
             _progress.value = status
+            val session = JingleService.begin(app, progress)
             val needsPack = pending.any { it.community }
             val pack = if (needsPack) GameJingles.load(app, repository) else null
             status = status.copy(jinglePackFailed = needsPack && pack == null)
             for (game in pending) {
-                awaitJingleIdle(browseDelay, pause)
+                awaitJingleIdle({ if (AppForeground.launcherShown.value) browseDelay() else 0L }, pause)
+                session?.checkpoint()
                 val rom = game.rom
                 _progress.value = status.copy(currentGame = rom.displayName)
                 val result = try {

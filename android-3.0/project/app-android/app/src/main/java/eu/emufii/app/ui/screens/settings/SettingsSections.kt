@@ -61,6 +61,9 @@ import eu.emufii.app.artwork.SteamGridDb
 import eu.emufii.app.artwork.LibraryScrape
 import eu.emufii.app.artwork.ScrapeProgress
 import eu.emufii.app.artwork.ScrapeTarget
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import eu.emufii.app.artwork.JingleService
 import eu.emufii.app.artwork.jingleRepository
 import eu.emufii.app.crashlogger.CrashLog
 import eu.emufii.app.crashlogger.CrashLogger
@@ -717,6 +720,31 @@ private fun AppearanceFace(host: SettingsHost, back: () -> Unit) {
         toggle = music,
         onClick = { atmosphere.setMusic(!music) },
         body = stringResource(R.string.atmo_music_body),
+    )
+    val background by atmosphere.backgroundJingles.collectAsStateWithLifecycle()
+    fun enableBackground() {
+        if (JingleService.available(context)) {
+            atmosphere.setBackgroundJingles(true)
+            JingleService.allowNextPass()
+        } else {
+            android.widget.Toast.makeText(context, R.string.jingle_notifications_needed, android.widget.Toast.LENGTH_LONG).show()
+        }
+    }
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { enableBackground() }
+    SettingLine(
+        id = "background-jingles",
+        label = stringResource(R.string.jingle_background),
+        glyph = SettingGlyph.Music,
+        toggle = background,
+        body = stringResource(R.string.jingle_background_body),
+        onClick = {
+            when {
+                background -> atmosphere.setBackgroundJingles(false)
+                android.os.Build.VERSION.SDK_INT >= 33 && !JingleService.available(context) ->
+                    permission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                else -> enableBackground()
+            }
+        },
     )
     SettingLine(
         id = "track-titles",
